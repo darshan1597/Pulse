@@ -19,6 +19,7 @@ This file records decisions made while building Pulse. It will be updated alongs
 - The first ₹1 started minute is debited atomically when a call is created. A unique start idempotency key prevents double taps or retries from creating a second call or charge.
 - Heartbeats never supply elapsed time or charge amounts. The server calculates the current minute from its own clock and uses a unique `(call_id, minute_index)` constraint to prevent duplicate debits.
 - A delayed heartbeat bills each missing started minute in order and stops immediately when the wallet reaches zero.
+- Billing tests use a controllable server clock. This keeps the tests fast while exercising exact 15-second, 61-second, delayed-heartbeat, and zero-balance behavior.
 
 ## AI-assisted development note
 

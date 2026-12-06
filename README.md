@@ -23,6 +23,9 @@ every 15 seconds. The server calculates elapsed time from its own clock, charges
 each newly started minute once, catches up missed minutes after connectivity loss,
 and ends the call when the balance reaches zero.
 
+Billing tests use an injected clock, so minute boundaries and delayed heartbeats
+are verified deterministically without waiting in real time.
+
 ## Wallet API conventions
 
 Money is represented as integer paise. For example, a mock top-up of ₹5 uses:
