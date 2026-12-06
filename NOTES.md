@@ -16,6 +16,7 @@ This file records decisions made while building Pulse. It will be updated alongs
 - Development responses expose the mock OTP for testing; production mode never includes it.
 - Successful OTP verification returns a one-hour JWT access token.
 - Wallet API amounts use integer paise. Mock top-ups require an idempotency key so a retried request cannot credit the wallet twice.
+- The first ₹1 started minute is debited atomically when a call is created. A unique start idempotency key prevents double taps or retries from creating a second call or charge.
 
 ## AI-assisted development note
 

@@ -8,6 +8,8 @@ import { WalletService } from "./services/wallet.service.js";
 import type { PulseDatabase } from "./database/index.js";
 import { env } from "./config/env.js";
 import { createWalletRouter } from "./routes/wallet.routes.js";
+import { CallService } from "./services/call.service.js";
+import { createCallRouter } from "./routes/call.routes.js";
 
 interface AppOptions {
   database: PulseDatabase;
@@ -21,6 +23,7 @@ export const createApp = ({ database }: AppOptions) => {
     exposeDevCode: env.NODE_ENV !== "production",
   });
   const walletService = new WalletService(database);
+  const callService = new CallService(database);
 
   app.disable("x-powered-by");
   app.use(cors());
@@ -29,6 +32,7 @@ export const createApp = ({ database }: AppOptions) => {
   app.use("/health", healthRouter);
   app.use("/auth", createAuthRouter(authService));
   app.use("/wallet", createWalletRouter(authService, walletService));
+  app.use("/calls", createCallRouter(authService, callService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
