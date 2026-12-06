@@ -9,8 +9,8 @@ Phase 1 establishes the two application foundations:
 - `backend/`: TypeScript, Express, validation, error handling, and a health endpoint.
 - `android/`: Kotlin, Jetpack Compose, Material 3, and Navigation Compose.
 
-SQLite persistence and seeded assessment accounts are in place. Authentication,
-wallet API operations, calls, and billing will be added in later phases.
+SQLite persistence, seeded assessment accounts, and mock OTP authentication are
+in place. Wallet API operations, calls, and billing will be added in later phases.
 
 ## Repository layout
 

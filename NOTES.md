@@ -12,6 +12,9 @@ This file records decisions made while building Pulse. It will be updated alongs
 - SQLite is used for local persistence. Foreign keys, unique constraints, and transactions provide database-level protection for wallet and billing invariants.
 - Money is stored as integer paise rather than floating-point rupees.
 - Database seeding is idempotent and does not reset an existing caller balance when the server restarts.
+- OTP codes expire after five minutes, become unusable when a newer code is requested, and are stored only as keyed hashes.
+- Development responses expose the mock OTP for testing; production mode never includes it.
+- Successful OTP verification returns a one-hour JWT access token.
 
 ## AI-assisted development note
 

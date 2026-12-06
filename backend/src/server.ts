@@ -4,7 +4,7 @@ import { openDatabase, seedDatabase } from "./database/index.js";
 
 const database = openDatabase(env.DATABASE_PATH);
 seedDatabase(database);
-const app = createApp();
+const app = createApp({ database });
 
 const server = app.listen(env.PORT, () => {
   console.log(`Pulse API listening on http://localhost:${env.PORT}`);
