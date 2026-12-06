@@ -48,6 +48,12 @@ export const createCallController = (callService: CallService) => {
     response.status(200).json(callService.endCall(userId, id));
   };
 
-  return { listListeners, startCall, getCall, endCall };
+  const heartbeat: RequestHandler = (request, response) => {
+    const { userId } = (request as AuthenticatedRequest).auth;
+    const { id } = callParamsSchema.parse(request.params);
+    response.status(200).json(callService.heartbeat(userId, id));
+  };
+
+  return { listListeners, startCall, getCall, endCall, heartbeat };
 };
 

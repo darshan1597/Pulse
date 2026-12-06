@@ -13,6 +13,7 @@ export const createCallRouter = (authService: AuthService, callService: CallServ
   router.get("/listeners", controller.listListeners);
   router.post("/", controller.startCall);
   router.get("/:id", controller.getCall);
+  router.post("/:id/heartbeat", controller.heartbeat);
   router.post("/:id/end", controller.endCall);
 
   return router;

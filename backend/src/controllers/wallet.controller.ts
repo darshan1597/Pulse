@@ -5,7 +5,12 @@ import type { AuthenticatedRequest } from "../middleware/authenticate.js";
 import type { WalletService } from "../services/wallet.service.js";
 
 const topUpSchema = z.object({
-  amountPaise: z.number().int().min(100).max(100_000),
+  amountPaise: z
+    .number()
+    .int()
+    .min(100)
+    .max(100_000)
+    .refine((amount) => amount % 100 === 0, "Top-ups must be in whole rupees"),
 });
 
 const readIdempotencyKey = (value: string | undefined) => {

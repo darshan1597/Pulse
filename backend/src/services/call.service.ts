@@ -139,6 +139,79 @@ export class CallService {
     return this.toResponse(call, this.getWallet(callerId).balance_paise, false);
   }
 
+  heartbeat(callerId: string, callId: string) {
+    const billHeartbeat = this.database.transaction(() => {
+      let call = this.requireOwnedCall(callerId, callId);
+      let wallet = this.getWallet(callerId);
+
+      if (call.status === "ENDED") {
+        return this.toResponse(call, wallet.balance_paise, true);
+      }
+
+      const now = this.now();
+      const elapsedMilliseconds = Math.max(
+        0,
+        now.getTime() - new Date(call.started_at).getTime(),
+      );
+      const currentMinuteIndex = Math.floor(elapsedMilliseconds / 60_000);
+      const lastCharge = this.database
+        .prepare(
+          `SELECT MAX(minute_index) AS minute_index
+           FROM wallet_transactions
+           WHERE call_id = ? AND type = 'CALL_CHARGE'`,
+        )
+        .get(callId) as { minute_index: number | null };
+      const lastBilledMinute = lastCharge.minute_index ?? -1;
+
+      for (
+        let minuteIndex = lastBilledMinute + 1;
+        minuteIndex <= currentMinuteIndex;
+        minuteIndex += 1
+      ) {
+        wallet = this.getWallet(callerId);
+
+        if (wallet.balance_paise < call.rate_per_minute_paise) {
+          this.endForInsufficientBalance(callId, now.toISOString());
+          break;
+        }
+
+        const balanceAfter = wallet.balance_paise - call.rate_per_minute_paise;
+        this.database
+          .prepare("UPDATE wallets SET balance_paise = ?, updated_at = ? WHERE id = ?")
+          .run(balanceAfter, now.toISOString(), wallet.id);
+
+        this.database
+          .prepare(
+            `INSERT INTO wallet_transactions (
+               id, wallet_id, type, amount_paise, balance_after_paise,
+               call_id, minute_index, idempotency_key, created_at
+             ) VALUES (?, ?, 'CALL_CHARGE', ?, ?, ?, ?, ?, ?)`,
+          )
+          .run(
+            randomUUID(),
+            wallet.id,
+            call.rate_per_minute_paise,
+            balanceAfter,
+            callId,
+            minuteIndex,
+            `call:${callId}:minute:${minuteIndex}`,
+            now.toISOString(),
+          );
+
+        if (balanceAfter === 0) {
+          this.endForInsufficientBalance(callId, now.toISOString());
+          break;
+        }
+      }
+
+      call = this.requireOwnedCall(callerId, callId);
+      wallet = this.getWallet(callerId);
+      return this.toResponse(call, wallet.balance_paise, false);
+    });
+
+    return billHeartbeat();
+  }
+
   endCall(callerId: string, callId: string) {
     const end = this.database.transaction(() => {
       const call = this.requireOwnedCall(callerId, callId);
@@ -208,6 +281,27 @@ export class CallService {
     return wallet;
   }
 
+  private endForInsufficientBalance(callId: string, endedAt: string) {
+    this.database
+      .prepare(
+        `UPDATE calls
+         SET status = 'ENDED', ended_at = ?, end_reason = 'INSUFFICIENT_BALANCE'
+         WHERE id = ? AND status = 'ACTIVE'`,
+      )
+      .run(endedAt, callId);
+  }
+
+  private countBilledMinutes(callId: string) {
+    const result = this.database
+      .prepare(
+        `SELECT COUNT(*) AS count
+         FROM wallet_transactions
+         WHERE call_id = ? AND type = 'CALL_CHARGE'`,
+      )
+      .get(callId) as { count: number };
+    return result.count;
+  }
+
   private toResponse(call: CallRow, balancePaise: number, idempotentReplay: boolean) {
     const referenceTime = call.ended_at ? new Date(call.ended_at) : this.now();
     const elapsedSeconds = Math.max(
@@ -228,6 +322,7 @@ export class CallService {
       endedAt: call.ended_at,
       endReason: call.end_reason,
       elapsedSeconds,
+      billedMinutes: this.countBilledMinutes(call.id),
       balancePaise,
       currency: "INR" as const,
       idempotentReplay,

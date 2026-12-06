@@ -17,6 +17,8 @@ This file records decisions made while building Pulse. It will be updated alongs
 - Successful OTP verification returns a one-hour JWT access token.
 - Wallet API amounts use integer paise. Mock top-ups require an idempotency key so a retried request cannot credit the wallet twice.
 - The first ₹1 started minute is debited atomically when a call is created. A unique start idempotency key prevents double taps or retries from creating a second call or charge.
+- Heartbeats never supply elapsed time or charge amounts. The server calculates the current minute from its own clock and uses a unique `(call_id, minute_index)` constraint to prevent duplicate debits.
+- A delayed heartbeat bills each missing started minute in order and stops immediately when the wallet reaches zero.
 
 ## AI-assisted development note
 

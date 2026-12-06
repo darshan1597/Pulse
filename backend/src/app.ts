@@ -13,9 +13,10 @@ import { createCallRouter } from "./routes/call.routes.js";
 
 interface AppOptions {
   database: PulseDatabase;
+  now?: () => Date;
 }
 
-export const createApp = ({ database }: AppOptions) => {
+export const createApp = ({ database, now }: AppOptions) => {
   const app = express();
   const authService = new AuthService(database, {
     jwtSecret: env.JWT_SECRET,
@@ -23,7 +24,7 @@ export const createApp = ({ database }: AppOptions) => {
     exposeDevCode: env.NODE_ENV !== "production",
   });
   const walletService = new WalletService(database);
-  const callService = new CallService(database);
+  const callService = new CallService(database, now);
 
   app.disable("x-powered-by");
   app.use(cors());

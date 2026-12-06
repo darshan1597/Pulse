@@ -10,14 +10,18 @@ Phase 1 establishes the two application foundations:
 - `android/`: Kotlin, Jetpack Compose, Material 3, and Navigation Compose.
 
 SQLite persistence, seeded assessment accounts, mock OTP authentication, wallet
-operations, and the basic call lifecycle are in place. Heartbeat billing will be
-added next.
+operations, and server-authoritative call billing are in place.
 
 ## Call policy
 
 The server debits the first ₹1 minute when a call starts. Call-start requests
 require an idempotency key, and repeated requests with the same key return the
 original call without creating another charge. Media remains mocked.
+
+While a call is active, the client sends `POST /calls/:id/heartbeat` approximately
+every 15 seconds. The server calculates elapsed time from its own clock, charges
+each newly started minute once, catches up missed minutes after connectivity loss,
+and ends the call when the balance reaches zero.
 
 ## Wallet API conventions
 
