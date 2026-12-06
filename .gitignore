@@ -1,0 +1,25 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+backend/dist/
+backend/coverage/
+backend/data/*.db
+backend/data/*.db-*
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+
+# IDE and OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+

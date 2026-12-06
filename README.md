@@ -1,0 +1,64 @@
+# Pulse
+
+Pulse is a compact paid audio-call assessment project. It contains an Android client built with Kotlin and Jetpack Compose and a Node.js/TypeScript REST API. Media is intentionally mocked; the backend will be authoritative for wallet balances, call state, and per-minute billing.
+
+## Project status
+
+Phase 1 establishes the two application foundations:
+
+- `backend/`: TypeScript, Express, validation, error handling, and a health endpoint.
+- `android/`: Kotlin, Jetpack Compose, Material 3, and Navigation Compose.
+
+Authentication, wallet operations, calls, and billing will be added in later phases.
+
+## Repository layout
+
+```text
+Pulse/
+|- android/       Android application
+|- backend/       Node.js and TypeScript API
+|- NOTES.md       Engineering decisions and implementation notes
+`- README.md
+```
+
+## Backend quick start
+
+Requirements: Node.js 22 or newer.
+
+```bash
+cd backend
+npm install
+copy .env.example .env
+npm run dev
+```
+
+The health endpoint is available at `http://localhost:3000/health`.
+
+### Backend source layout
+
+```text
+backend/src/
+|- config/        Environment and application configuration
+|- controllers/   HTTP request and response handling
+|- middleware/    Shared Express middleware
+|- routes/        Endpoint definitions and controller wiring
+|- app.ts         Express application composition
+`- server.ts      Process entry point and network listener
+```
+
+As features are added, `services/` will contain billing and other business rules,
+while `database/` will contain SQLite setup and persistence helpers. Controllers
+will remain thin and will not contain billing logic.
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+## Android quick start
+
+Open the `android` directory in Android Studio, allow Gradle synchronization to finish, and run the `app` configuration on an emulator or Android device running Android 8.0 or newer.
+
+Detailed setup, seeded accounts, API documentation, and demo instructions will be added as their related features are implemented.
+

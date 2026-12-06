@@ -1,0 +1,16 @@
+# Engineering Notes
+
+This file records decisions made while building Pulse. It will be updated alongside the implementation so the final submission reflects decisions and corrections that actually occurred.
+
+## Initial decisions
+
+- Android uses Kotlin and Jetpack Compose because it is an accepted native track in the assessment.
+- The backend uses Node.js and straightforward TypeScript. Types will be kept readable and focused on API contracts and domain state.
+- Real audio and video are outside the assignment scope; calls are represented as server-managed records.
+- The backend, rather than the Android client, will own wallet balances and billing decisions.
+- Backend routes, controllers, and services have separate responsibilities. Routes define endpoints, controllers translate HTTP input and output, and services will hold reusable business rules such as billing.
+
+## AI-assisted development note
+
+AI tools are being used during development. A genuine AI-generated mistake and the manual correction will be documented here after one is encountered and verified; it will not be invented in advance.
+
