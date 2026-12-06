@@ -9,7 +9,8 @@ Phase 1 establishes the two application foundations:
 - `backend/`: TypeScript, Express, validation, error handling, and a health endpoint.
 - `android/`: Kotlin, Jetpack Compose, Material 3, and Navigation Compose.
 
-Authentication, wallet operations, calls, and billing will be added in later phases.
+SQLite persistence and seeded assessment accounts are in place. Authentication,
+wallet API operations, calls, and billing will be added in later phases.
 
 ## Repository layout
 
@@ -40,6 +41,7 @@ The health endpoint is available at `http://localhost:3000/health`.
 backend/src/
 |- config/        Environment and application configuration
 |- controllers/   HTTP request and response handling
+|- database/      SQLite connection, schema, and seed data
 |- middleware/    Shared Express middleware
 |- routes/        Endpoint definitions and controller wiring
 |- app.ts         Express application composition
@@ -47,8 +49,7 @@ backend/src/
 ```
 
 As features are added, `services/` will contain billing and other business rules,
-while `database/` will contain SQLite setup and persistence helpers. Controllers
-will remain thin and will not contain billing logic.
+while controllers will remain thin and will not contain billing logic.
 
 ```bash
 npm run typecheck

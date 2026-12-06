@@ -9,6 +9,9 @@ This file records decisions made while building Pulse. It will be updated alongs
 - Real audio and video are outside the assignment scope; calls are represented as server-managed records.
 - The backend, rather than the Android client, will own wallet balances and billing decisions.
 - Backend routes, controllers, and services have separate responsibilities. Routes define endpoints, controllers translate HTTP input and output, and services will hold reusable business rules such as billing.
+- SQLite is used for local persistence. Foreign keys, unique constraints, and transactions provide database-level protection for wallet and billing invariants.
+- Money is stored as integer paise rather than floating-point rupees.
+- Database seeding is idempotent and does not reset an existing caller balance when the server restarts.
 
 ## AI-assisted development note
 
