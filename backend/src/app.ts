@@ -4,8 +4,10 @@ import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { createAuthRouter } from "./routes/auth.routes.js";
 import { AuthService } from "./services/auth.service.js";
+import { WalletService } from "./services/wallet.service.js";
 import type { PulseDatabase } from "./database/index.js";
 import { env } from "./config/env.js";
+import { createWalletRouter } from "./routes/wallet.routes.js";
 
 interface AppOptions {
   database: PulseDatabase;
@@ -18,6 +20,7 @@ export const createApp = ({ database }: AppOptions) => {
     otpSecret: env.OTP_SECRET,
     exposeDevCode: env.NODE_ENV !== "production",
   });
+  const walletService = new WalletService(database);
 
   app.disable("x-powered-by");
   app.use(cors());
@@ -25,6 +28,7 @@ export const createApp = ({ database }: AppOptions) => {
 
   app.use("/health", healthRouter);
   app.use("/auth", createAuthRouter(authService));
+  app.use("/wallet", createWalletRouter(authService, walletService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -15,6 +15,7 @@ This file records decisions made while building Pulse. It will be updated alongs
 - OTP codes expire after five minutes, become unusable when a newer code is requested, and are stored only as keyed hashes.
 - Development responses expose the mock OTP for testing; production mode never includes it.
 - Successful OTP verification returns a one-hour JWT access token.
+- Wallet API amounts use integer paise. Mock top-ups require an idempotency key so a retried request cannot credit the wallet twice.
 
 ## AI-assisted development note
 

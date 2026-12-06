@@ -9,8 +9,24 @@ Phase 1 establishes the two application foundations:
 - `backend/`: TypeScript, Express, validation, error handling, and a health endpoint.
 - `android/`: Kotlin, Jetpack Compose, Material 3, and Navigation Compose.
 
-SQLite persistence, seeded assessment accounts, and mock OTP authentication are
-in place. Wallet API operations, calls, and billing will be added in later phases.
+SQLite persistence, seeded assessment accounts, mock OTP authentication, and
+wallet operations are in place. Calls and billing will be added in later phases.
+
+## Wallet API conventions
+
+Money is represented as integer paise. For example, a mock top-up of ₹5 uses:
+
+```http
+POST /wallet/topups
+Authorization: Bearer <access-token>
+Idempotency-Key: <unique-value>
+Content-Type: application/json
+
+{"amountPaise":500}
+```
+
+Reusing the same idempotency key with the same request returns the original top-up
+result without crediting the wallet twice.
 
 ## Repository layout
 
