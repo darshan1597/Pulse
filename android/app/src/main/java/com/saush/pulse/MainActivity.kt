@@ -3,72 +3,101 @@ package com.saush.pulse
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.saush.pulse.ui.auth.AuthViewModel
+import com.saush.pulse.ui.auth.AuthenticatedPlaceholder
+import com.saush.pulse.ui.auth.InitializingScreen
+import com.saush.pulse.ui.auth.OtpVerificationScreen
+import com.saush.pulse.ui.auth.PhoneLoginScreen
 import com.saush.pulse.ui.theme.PulseTheme
 
-private const val START_ROUTE = "start"
+private object Routes {
+    const val LOGIN = "login"
+    const val OTP = "otp"
+    const val HOME = "home"
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val container = (application as PulseApplication).container
+
         setContent {
             PulseTheme {
-                PulseApp()
+                val authViewModel: AuthViewModel = viewModel(
+                    factory = AuthViewModel.Factory(container.authRepository),
+                )
+                PulseApp(authViewModel)
             }
         }
     }
 }
 
 @Composable
-fun PulseApp() {
+private fun PulseApp(viewModel: AuthViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.initializing) {
+        InitializingScreen()
+        return
+    }
+
     val navController = rememberNavController()
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = currentEntry?.destination?.route
 
-    Surface(modifier = Modifier.fillMaxSize()) {
-        NavHost(navController = navController, startDestination = START_ROUTE) {
-            composable(START_ROUTE) {
-                StartPlaceholder()
+    LaunchedEffect(state.otpRequested) {
+        if (state.otpRequested && currentRoute == Routes.LOGIN) {
+            navController.navigate(Routes.OTP)
+        }
+    }
+
+    LaunchedEffect(state.authenticated) {
+        if (state.authenticated && currentRoute != null && currentRoute != Routes.HOME) {
+            navController.navigate(Routes.HOME) {
+                popUpTo(Routes.LOGIN) { inclusive = true }
+            }
+        } else if (!state.authenticated && currentRoute == Routes.HOME) {
+            navController.navigate(Routes.LOGIN) {
+                popUpTo(Routes.HOME) { inclusive = true }
             }
         }
     }
-}
 
-@Composable
-private fun StartPlaceholder() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    NavHost(
+        navController = navController,
+        startDestination = if (state.authenticated) Routes.HOME else Routes.LOGIN,
     ) {
-        Text(text = "Pulse", style = MaterialTheme.typography.headlineLarge)
-        Text(
-            text = "Mobile foundation ready",
-            modifier = Modifier.padding(top = 8.dp),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun StartPlaceholderPreview() {
-    PulseTheme {
-        StartPlaceholder()
+        composable(Routes.LOGIN) {
+            PhoneLoginScreen(
+                state = state,
+                onPhoneChanged = viewModel::updatePhone,
+                onContinue = viewModel::requestOtp,
+            )
+        }
+        composable(Routes.OTP) {
+            OtpVerificationScreen(
+                state = state,
+                onOtpChanged = viewModel::updateOtp,
+                onVerify = viewModel::verifyOtp,
+                onBack = {
+                    viewModel.returnToPhone()
+                    navController.popBackStack()
+                },
+            )
+        }
+        composable(Routes.HOME) {
+            AuthenticatedPlaceholder(onLogout = viewModel::logout)
+        }
     }
 }
 

@@ -20,6 +20,8 @@ This file records decisions made while building Pulse. It will be updated alongs
 - Heartbeats never supply elapsed time or charge amounts. The server calculates the current minute from its own clock and uses a unique `(call_id, minute_index)` constraint to prevent duplicate debits.
 - A delayed heartbeat bills each missing started minute in order and stops immediately when the wallet reaches zero.
 - Billing tests use a controllable server clock. This keeps the tests fast while exercising exact 15-second, 61-second, delayed-heartbeat, and zero-balance behavior.
+- Android uses the approved charcoal-and-peach spatial glass design. Compose uses gradients, borders, and elevation instead of expensive real-time background blur.
+- The Android emulator reaches the local backend through `10.0.2.2`; authentication tokens are persisted with Preferences DataStore.
 
 ## AI-assisted development note
 

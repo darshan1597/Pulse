@@ -1,21 +1,31 @@
 package com.saush.pulse.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.ui.graphics.Color
 
-private val LightColors = lightColorScheme()
-private val DarkColors = darkColorScheme()
+private val PulseColors = darkColorScheme(
+    primary = PulsePeach,
+    onPrimary = PulseBackground,
+    secondary = PulsePeachStrong,
+    background = PulseBackground,
+    onBackground = PulseText,
+    surface = PulseSurface,
+    onSurface = PulseText,
+    surfaceVariant = PulseSurfaceElevated,
+    onSurfaceVariant = PulseTextSecondary,
+    outline = PulseBorder,
+    error = PulseEndCall,
+    onError = Color.White,
+)
 
 @Composable
 fun PulseTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = PulseColors,
         content = content,
     )
 }

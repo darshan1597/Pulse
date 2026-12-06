@@ -93,3 +93,10 @@ Open the `android` directory in Android Studio, allow Gradle synchronization to 
 
 Detailed setup, seeded accounts, API documentation, and demo instructions will be added as their related features are implemented.
 
+### Android backend connection
+
+The debug app defaults to `http://10.0.2.2:3000/`, which maps an Android emulator
+to the backend running on the development computer. For a USB-connected phone,
+set `pulse.apiBaseUrl=http://127.0.0.1:3000/` in ignored `android/local.properties`
+and run `adb reverse tcp:3000 tcp:3000`. Start the backend before requesting an OTP.
+
