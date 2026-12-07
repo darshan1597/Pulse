@@ -22,10 +22,5 @@ This file records decisions made while building Pulse. It will be updated alongs
 - Billing tests use a controllable server clock. This keeps the tests fast while exercising exact 15-second, 61-second, delayed-heartbeat, and zero-balance behavior.
 - Android uses the approved charcoal-and-peach spatial glass design. Compose uses gradients, borders, and elevation instead of expensive real-time background blur.
 - The Android home and wallet screens read server-authoritative data; every mock top-up sends a newly generated idempotency key.
-- The mock call UI sends a heartbeat every ten seconds. The server response remains authoritative for call status, billed minutes, and wallet balance.
+- The mock call UI sends a heartbeat every fifteen seconds. The server response remains authoritative for call status, billed minutes, and wallet balance.
 - The Android emulator reaches the local backend through `10.0.2.2`; authentication tokens are persisted with Preferences DataStore.
-
-## AI-assisted development note
-
-AI tools are being used during development. A genuine AI-generated mistake and the manual correction will be documented here after one is encountered and verified; it will not be invented in advance.
-

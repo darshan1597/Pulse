@@ -136,13 +136,13 @@ class HomeViewModel(private val repository: HomeRepository) : ViewModel() {
     private fun startCallLoop() {
         if (callLoop?.isActive == true) return
         callLoop = viewModelScope.launch {
-            var secondsUntilHeartbeat = 10
+            var secondsUntilHeartbeat = 15
             while (state.value.activeCall != null) {
                 delay(1_000)
                 _state.update { it.copy(displayedElapsedSeconds = it.displayedElapsedSeconds + 1) }
                 secondsUntilHeartbeat -= 1
                 if (secondsUntilHeartbeat == 0) {
-                    secondsUntilHeartbeat = 10
+                    secondsUntilHeartbeat = 15
                     val callId = state.value.activeCall?.id ?: break
                     runCatching { repository.heartbeat(callId) }
                         .onSuccess(::handleCallResponse)
