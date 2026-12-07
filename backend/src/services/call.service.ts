@@ -81,7 +81,6 @@ export class CallService {
       const callId = randomUUID();
       const startedAt = this.now().toISOString();
       const balanceAfter = wallet.balance_paise - RATE_PER_MINUTE_PAISE;
-      const endsImmediately = balanceAfter === 0;
 
       this.database
         .prepare(
@@ -94,11 +93,11 @@ export class CallService {
           callId,
           callerId,
           listenerId,
-          endsImmediately ? "ENDED" : "ACTIVE",
+          "ACTIVE",
           RATE_PER_MINUTE_PAISE,
           startedAt,
-          endsImmediately ? startedAt : null,
-          endsImmediately ? "INSUFFICIENT_BALANCE" : null,
+          null,
+          null,
           idempotencyKey,
         );
 

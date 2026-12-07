@@ -148,5 +148,31 @@ describe("server-authoritative heartbeat billing", () => {
     expect(afterTermination.body.idempotentReplay).toBe(true);
     expect(chargeCount(call.id)).toBe(2);
   });
+
+  it("keeps the paid first minute active when the initial charge reaches zero", async () => {
+    await topUp(100);
+    const call = await startCall();
+
+    expect(call.balancePaise).toBe(0);
+    expect(call.billedMinutes).toBe(1);
+
+    advanceSeconds(59);
+    const duringPaidMinute = await heartbeat(call.id);
+    expect(duringPaidMinute.body).toMatchObject({
+      status: "ACTIVE",
+      balancePaise: 0,
+      billedMinutes: 1,
+    });
+
+    advanceSeconds(1);
+    const ended = await heartbeat(call.id);
+    expect(ended.body).toMatchObject({
+      status: "ENDED",
+      endReason: "INSUFFICIENT_BALANCE",
+      balancePaise: 0,
+      billedMinutes: 1,
+    });
+    expect(chargeCount(call.id)).toBe(1);
+  });
 });
 

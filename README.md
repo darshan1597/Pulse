@@ -3,6 +3,7 @@
 Pulse is a compact paid audio-call assessment project. It contains an Android client built with Kotlin and Jetpack Compose and a Node.js/TypeScript REST API. Media is intentionally mocked; the backend will be authoritative for wallet balances, call state, and per-minute billing.
 
 The Android client includes mock OTP sign-in plus server-backed home and wallet screens. Wallet top-ups are mock transactions and do not process real payments.
+Its mock call flow uses server-authoritative start, heartbeat, billing, automatic balance termination, and end-call APIs; no audio media is transmitted.
 
 ## Project status
 

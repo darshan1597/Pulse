@@ -107,7 +107,9 @@ private fun PulseApp(viewModel: AuthViewModel, homeRepository: HomeRepository) {
                 onRefresh = homeViewModel::refresh,
                 onSelectTopUp = homeViewModel::selectTopUp,
                 onTopUp = homeViewModel::topUp,
-                onCall = { /* Call lifecycle is implemented in the next phase. */ },
+                onCall = homeViewModel::startCall,
+                onEndCall = homeViewModel::endCall,
+                onDismissCallSummary = homeViewModel::dismissCallSummary,
                 onLogout = viewModel::logout,
             )
         }

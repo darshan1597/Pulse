@@ -16,3 +16,21 @@ data class Listener(
 )
 
 data class ListenersResponse(val listeners: List<Listener>)
+
+data class StartCallBody(val listenerId: String)
+
+data class CallResponse(
+    val id: String,
+    val callerId: String,
+    val listener: Listener,
+    val status: String,
+    val ratePerMinutePaise: Int,
+    val startedAt: String,
+    val endedAt: String? = null,
+    val endReason: String? = null,
+    val elapsedSeconds: Int,
+    val billedMinutes: Int,
+    val balancePaise: Int,
+    val currency: String,
+    val idempotentReplay: Boolean,
+)

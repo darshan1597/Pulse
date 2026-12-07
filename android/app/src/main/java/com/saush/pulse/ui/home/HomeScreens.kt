@@ -71,8 +71,24 @@ fun MainScreen(
     onSelectTopUp: (Int) -> Unit,
     onTopUp: () -> Unit,
     onCall: (Listener) -> Unit,
+    onEndCall: () -> Unit,
+    onDismissCallSummary: () -> Unit,
     onLogout: () -> Unit,
 ) {
+    state.activeCall?.let { call ->
+        ActiveCallScreen(
+            call = call,
+            elapsedSeconds = state.displayedElapsedSeconds,
+            ending = state.endingCall,
+            error = state.error,
+            onEndCall = onEndCall,
+        )
+        return
+    }
+    state.completedCall?.let { call ->
+        CallSummaryScreen(call, onDismissCallSummary)
+        return
+    }
     var tab by remember { mutableStateOf(MainTab.Home) }
     Scaffold(
         containerColor = PulseBackground,
@@ -114,7 +130,7 @@ private fun HomeContent(
             )
         } else {
             val listener = state.listeners.firstOrNull()
-            if (listener != null) ListenerCard(listener, state.balancePaise >= 100) { onCall(listener) }
+            if (listener != null) ListenerCard(listener, state.balancePaise >= 100, state.startingCall) { onCall(listener) }
             FeatureRow()
         }
     }
@@ -143,7 +159,7 @@ private fun BalanceCard(balancePaise: Int, onWallet: () -> Unit) {
 }
 
 @Composable
-private fun ListenerCard(listener: Listener, canCall: Boolean, onCall: () -> Unit) {
+private fun ListenerCard(listener: Listener, canCall: Boolean, starting: Boolean, onCall: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(
             Brush.linearGradient(listOf(Color(0xFF302A27), Color(0xFF1D1D1E))),
@@ -163,6 +179,7 @@ private fun ListenerCard(listener: Listener, canCall: Boolean, onCall: () -> Uni
             text = if (canCall) "Call ${listener.name}  ·  ₹1/min" else "Add ₹1 to call",
             onClick = onCall,
             enabled = canCall,
+            loading = starting,
         )
     }
 }

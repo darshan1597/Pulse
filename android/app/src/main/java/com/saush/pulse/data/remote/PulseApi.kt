@@ -4,6 +4,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.Path
 
 interface PulseApi {
     @POST("auth/otp/request")
@@ -26,5 +27,17 @@ interface PulseApi {
 
     @GET("calls/listeners")
     suspend fun getListeners(): ListenersResponse
+
+    @POST("calls")
+    suspend fun startCall(
+        @Header("Idempotency-Key") idempotencyKey: String,
+        @Body body: StartCallBody,
+    ): CallResponse
+
+    @POST("calls/{id}/heartbeat")
+    suspend fun heartbeat(@Path("id") callId: String): CallResponse
+
+    @POST("calls/{id}/end")
+    suspend fun endCall(@Path("id") callId: String): CallResponse
 }
 
