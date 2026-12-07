@@ -14,10 +14,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.saush.pulse.ui.auth.AuthViewModel
-import com.saush.pulse.ui.auth.AuthenticatedPlaceholder
 import com.saush.pulse.ui.auth.InitializingScreen
 import com.saush.pulse.ui.auth.OtpVerificationScreen
 import com.saush.pulse.ui.auth.PhoneLoginScreen
+import com.saush.pulse.data.repository.HomeRepository
+import com.saush.pulse.ui.home.HomeViewModel
+import com.saush.pulse.ui.home.MainScreen
 import com.saush.pulse.ui.theme.PulseTheme
 
 private object Routes {
@@ -37,14 +39,14 @@ class MainActivity : ComponentActivity() {
                 val authViewModel: AuthViewModel = viewModel(
                     factory = AuthViewModel.Factory(container.authRepository),
                 )
-                PulseApp(authViewModel)
+                PulseApp(authViewModel, container.homeRepository)
             }
         }
     }
 }
 
 @Composable
-private fun PulseApp(viewModel: AuthViewModel) {
+private fun PulseApp(viewModel: AuthViewModel, homeRepository: HomeRepository) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (state.initializing) {
         InitializingScreen()
@@ -96,7 +98,18 @@ private fun PulseApp(viewModel: AuthViewModel) {
             )
         }
         composable(Routes.HOME) {
-            AuthenticatedPlaceholder(onLogout = viewModel::logout)
+            val homeViewModel: HomeViewModel = viewModel(
+                factory = HomeViewModel.Factory(homeRepository),
+            )
+            val homeState by homeViewModel.state.collectAsStateWithLifecycle()
+            MainScreen(
+                state = homeState,
+                onRefresh = homeViewModel::refresh,
+                onSelectTopUp = homeViewModel::selectTopUp,
+                onTopUp = homeViewModel::topUp,
+                onCall = { /* Call lifecycle is implemented in the next phase. */ },
+                onLogout = viewModel::logout,
+            )
         }
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import com.saush.pulse.BuildConfig
 import com.saush.pulse.data.remote.PulseApi
 import com.saush.pulse.data.repository.AuthRepository
+import com.saush.pulse.data.repository.HomeRepository
 import com.saush.pulse.data.session.SessionStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -49,5 +50,6 @@ class AppContainer(context: Context) {
     }
 
     val authRepository: AuthRepository by lazy { AuthRepository(api, sessionStore) }
+    val homeRepository: HomeRepository by lazy { HomeRepository(api) }
 }
 
